@@ -29,7 +29,7 @@ set_default_params() {
   KUBECTL=${KUBECTL:-$BIN_DIR/kubectl}
   KUBECTL_VERSION=${KUBECTL_VERSION:-v1.35.1}
 
-  KUBEVIRT_VERSION=${KUBEVIRT_VERSION:-v1.9.0}
+  KUBEVIRT_VERSION=${KUBEVIRT_VERSION:-v1.10.0}
   KUBEVIRT_CDI_VERSION=${KUBEVIRT_CDI_VERSION:-v1.66.1}
   KUBEVIRT_USE_EMULATION=${KUBEVIRT_USE_EMULATION:-"false"}
 
@@ -209,8 +209,8 @@ configure_secondary_network() {
 
 deploy_kubevirt() {
   echo "Deploying KubeVirt"
-  ${KUBECTL} apply -f "https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml"
-  ${KUBECTL} apply -f "https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-cr.yaml"
+  ${KUBECTL} create -f "https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-operator.yaml"
+  ${KUBECTL} create -f "https://github.com/kubevirt/kubevirt/releases/download/${KUBEVIRT_VERSION}/kubevirt-cr.yaml"
 
   if ! is_nested_virt_enabled; then
     echo "Configuring Kubevirt to use emulation"
@@ -218,7 +218,7 @@ deploy_kubevirt() {
   fi
 
   echo "Waiting for KubeVirt to be ready"
-  ${KUBECTL} wait --for=condition=Available kubevirt kubevirt --namespace=kubevirt --timeout=5m
+  ${KUBECTL} wait --for=condition=Available kubevirt kubevirt --namespace=kubevirt --timeout=10m
 
   echo "Successfully deployed KubeVirt:"
   ${KUBECTL} get pods -n kubevirt
